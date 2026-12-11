@@ -3,6 +3,7 @@
 - [Quick installation and USB flashing](../README.md#quick-installation)
 - [Browser updates and permanent recovery](web-updates.md)
 - [Native CLI](../software/rust/README.md)
+- [SRIX4K read-only CLI](srix4k.md)
 - [USB and Bluetooth web interface](../software/web/README.md)
 - [Performance & measurements](performance.md)
 - [Release packages](releases.md)

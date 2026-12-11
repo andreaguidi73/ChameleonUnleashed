@@ -54,6 +54,11 @@ impl HfTag {
                 ..
             } => "ST25TB512-AT",
             Self::St25tb {
+                uid: [0xd0, 2, 0x03, ..],
+                blocks: 128,
+                ..
+            } => "SRIX4K",
+            Self::St25tb {
                 uid: [0xd0, 2, 0x1b, ..],
                 ..
             } => "SRI512 / ST25TB512-AC",
@@ -111,7 +116,7 @@ impl HfSnapshot {
         }
         let blocks = u16::from_be_bytes([data[12], data[13]]) as usize;
         if blocks == 0
-            || blocks > 64
+            || blocks > 128
             || data.len() != 24 + blocks * 6
             || &data[4..12] != expected.uid()
         {
@@ -124,7 +129,9 @@ impl HfSnapshot {
             return Err("Inconsistent reader snapshot metadata".into());
         }
         match expected {
-            HfTag::St25tb { blocks: 16, .. } if data[1] == 2 && blocks == 16 => (),
+            HfTag::St25tb {
+                blocks: 16 | 128, ..
+            } if data[1] == 2 && (blocks == 16 || blocks == 128) => (),
             HfTag::NfcV {
                 blocks: Some(count),
                 block_size: Some(4),
@@ -254,7 +261,7 @@ impl<'a> HfReader<'a> {
         let data = self
             .client
             .command(ST25TB_INFO, &[], Duration::from_secs(5))?;
-        if data.len() != 11 || data[10] != 4 || !matches!(data[9], 0 | 16) {
+        if data.len() != 11 || data[10] != 4 || !matches!(data[9], 0 | 16 | 128) {
             return Err("Invalid ST25TB identity".into());
         }
         Ok(HfTag::St25tb {
@@ -470,7 +477,9 @@ impl<'a> HfReader<'a> {
     }
     pub fn read(&mut self, tag: &HfTag, block: u16) -> Result<[u8; 4]> {
         let command = match tag {
-            HfTag::St25tb { blocks: 16, .. } if block < 16 || block == 255 => ST25TB_READ,
+            HfTag::St25tb { blocks, .. } if block < u16::from(*blocks) || block == 255 => {
+                ST25TB_READ
+            }
             HfTag::NfcV {
                 blocks: Some(count),
                 block_size: Some(4),
@@ -502,7 +511,9 @@ impl<'a> HfReader<'a> {
     pub fn dump(&mut self, tag: &HfTag) -> Result<HfSnapshot> {
         let mut request = tag.uid().to_vec();
         let command = match tag {
-            HfTag::St25tb { blocks: 16, .. } => ST25TB_DUMP,
+            HfTag::St25tb {
+                blocks: 16 | 128, ..
+            } => ST25TB_DUMP,
             HfTag::NfcV {
                 blocks: Some(count @ 1..=64),
                 block_size: Some(4),

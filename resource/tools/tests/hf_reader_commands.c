@@ -392,7 +392,8 @@ int main(void) {
     step=1000;test_dwt.CYCCNT=0;
     geometry_blocks=64;request[9]=64;multiple_reads=single_reads=0;
     assert(hf_reader_command(DATA_CMD_HF15_DUMP,11,request,output,sizeof(output),&size)==0);
-    assert(size==HF_READER_OUTPUT_BYTES && output[2]==0 && multiple_reads==13 && single_reads==0);
+    assert(size==(HF_READER_HEADER_BYTES + 64u * HF_READER_UNIT_BYTES) &&
+           output[2]==0 && multiple_reads==13 && single_reads==0);
     assert(output[24+63*6]==1 && output[26+63*6]==63);
     geometry_blocks=8;request[9]=8;test_dwt.CYCCNT=0;multiple_reads=single_reads=0;
     assert(hf_reader_command(DATA_CMD_HF15_DUMP,11,request,output,sizeof(output),&size)==0);

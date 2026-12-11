@@ -15,6 +15,7 @@ mod selection;
 mod slot;
 mod slot_file;
 mod sniff;
+mod srix4k;
 mod st25tb;
 mod type2;
 mod ui;
@@ -114,6 +115,11 @@ enum Hf {
     St25tb {
         #[command(subcommand)]
         command: st25tb::Command,
+    },
+    /// ST SRIX4K legacy ISO14443-B memory operations (read-only).
+    Srix4k {
+        #[command(subcommand)]
+        command: srix4k::Command,
     },
 }
 #[derive(Subcommand)]
@@ -303,6 +309,7 @@ fn run(
                     );
                 }
                 Hf::St25tb { command } => return st25tb::run(command, port, cancelled),
+                Hf::Srix4k { command } => return srix4k::run(command, port, cancelled),
                 Hf::Vicinity(options) => {
                     return hf::run_options("v", options, port, cancelled, prompt_allowed);
                 }
@@ -371,7 +378,10 @@ fn run(
             let mut client = Client::connect(port, cancelled)?;
             Reader::begin(&mut client)?.run(|reader| {
                 match command {
-                    Hf::TypeB { .. } | Hf::St25tb { .. } | Hf::Vicinity { .. } => unreachable!(),
+                    Hf::TypeB { .. }
+                    | Hf::St25tb { .. }
+                    | Hf::Srix4k { .. }
+                    | Hf::Vicinity { .. } => unreachable!(),
                     Hf::Search => ui::card(&reader.card, None),
                     Hf::Mf {
                         command: Mifare::Info(options),
