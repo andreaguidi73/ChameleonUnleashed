@@ -357,6 +357,39 @@ fn tearoff_preflight_stop_does_not_claim_submission() {
 }
 
 #[test]
+fn srix4k_identity_and_128_block_snapshot_decode() {
+    let uid = [0xd0, 2, 3, 1, 2, 3, 4, 5];
+    let tag = HfTag::St25tb {
+        uid,
+        chip_id: 7,
+        blocks: 128,
+    };
+    assert_eq!(tag.name(), "SRIX4K");
+
+    let mut data = vec![0u8; 24 + 128 * 6];
+    data[0] = 1;
+    data[1] = 2;
+    data[2] = 0;
+    data[4..12].copy_from_slice(&uid);
+    data[12..14].copy_from_slice(&128u16.to_be_bytes());
+    data[14] = 4;
+    data[15] = 8;
+    data[19] = 7;
+    for (block, entry) in data[24..].chunks_exact_mut(6).enumerate() {
+        entry[0] = 1;
+        entry[1] = 1;
+        entry[2..6].copy_from_slice(&(block as u32).to_be_bytes());
+    }
+
+    let snapshot = HfSnapshot::decode(&data, &tag).unwrap();
+    assert_eq!(snapshot.protocol, "st25tb");
+    assert_eq!(snapshot.uid, uid);
+    assert_eq!(snapshot.memory.len(), 128);
+    assert_eq!(snapshot.memory[127], Some(u32::to_be_bytes(127)));
+    assert_eq!(snapshot.complete, true);
+}
+
+#[test]
 fn raw_a_retains_failure_reply_and_closes_field_before_restoring_mode() {
     let (mut client, worker) = device(vec![
         (GET_MODE, vec![], 0x68, vec![0]),

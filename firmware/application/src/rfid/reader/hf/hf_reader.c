@@ -87,14 +87,16 @@ uint16_t hf_reader_command(uint16_t command, uint16_t length, const uint8_t *dat
             (!data[NFCV_REQUEST_COUNT_OFFSET] || data[NFCV_REQUEST_COUNT_OFFSET] > NFCV_SECURITY_MAX_BLOCKS ||
              (unsigned)data[NFCV_REQUEST_BLOCK_OFFSET] + data[NFCV_REQUEST_COUNT_OFFSET] > NFCV_ADDRESSABLE_BLOCKS))
         return STATUS_PAR_ERR;
-    if (command == DATA_CMD_ST25TB_READ_BLOCK &&
-            data[ST25TB_REQUEST_BLOCK_OFFSET] >= ST25TB_BLOCK_COUNT &&
+    if (command == DATA_CMD_ST25TB_READ_BLOCK ||
+            command == DATA_CMD_ST25TB_WRITE_BLOCK) {
+        bool srix4k = data[0] == ST25TB_UID_FAMILY &&
+            data[1] == ST25TB_UID_MANUFACTURER &&
+            data[2] == ST25TB_PRODUCT_SRIX4K;
+        unsigned max_blocks = srix4k ? SRIX4K_MAX_BLOCKS : ST25TB_BLOCK_COUNT;
+        if (data[ST25TB_REQUEST_BLOCK_OFFSET] >= max_blocks &&
             data[ST25TB_REQUEST_BLOCK_OFFSET] != ST25TB_SYSTEM_BLOCK)
-        return STATUS_PAR_ERR;
-    if (command == DATA_CMD_ST25TB_WRITE_BLOCK &&
-            data[ST25TB_REQUEST_BLOCK_OFFSET] >= ST25TB_BLOCK_COUNT &&
-            data[ST25TB_REQUEST_BLOCK_OFFSET] != ST25TB_SYSTEM_BLOCK)
-        return STATUS_PAR_ERR;
+            return STATUS_PAR_ERR;
+    }
     if (command == DATA_CMD_ST25TB_TEAROFF)
         return st25tb_tearoff_command(data, output, size);
     if (get_device_mode() != DEVICE_MODE_READER) return STATUS_DEVICE_MODE_ERROR;

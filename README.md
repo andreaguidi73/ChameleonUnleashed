@@ -38,6 +38,8 @@ the credit for the foundation this fork stands on.
 - **Experimental NFC-B and NFC-V reading and emulation.** Support for selected
   tags, including ST25TB and SLIX/SLIX-L. Results may vary across tags, readers
   and hardware.
+- **Experimental legacy SRIX4K reading.** Read UID, single blocks and complete
+  128-block dumps through the native CLI. [SRIX4K guide →](docs/srix4k.md)
 - **ST25TB tearoff.** Built-in tearoff tooling for experimenting with ST25TB counters.
 - **Real-time NFC-A and NFC-V sniffing.** Stream traffic over USB to the Rust CLI,
   with protocol annotations and capture export. Frames may be missed or truncated.
