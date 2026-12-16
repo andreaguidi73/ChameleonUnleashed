@@ -146,11 +146,18 @@ uint16_t st25tb_reader_command(uint16_t command, const uint8_t *data,
         return STATUS_HF_TAG_OK;
     }
     if (command == DATA_CMD_ST25TB_WRITE_BLOCK) {
-        if (srix4k || uid[ST25TB_UID_PRODUCT_OFFSET] != ST25TB_PRODUCT_512_AT)
-            return STATUS_NOT_IMPLEMENTED;
         uint8_t block = data[ST25TB_REQUEST_BLOCK_OFFSET];
+        if (srix4k) {
+            if (block >= SRIX4K_BLOCK_COUNT)
+                return STATUS_PAR_ERR;
+        } else if (uid[ST25TB_UID_PRODUCT_OFFSET] != ST25TB_PRODUCT_512_AT) {
+            return STATUS_NOT_IMPLEMENTED;
+        }
         const uint8_t *expected = data + ST25TB_WRITE_EXPECTED_OFFSET;
         const uint8_t *value = data + ST25TB_WRITE_VALUE_OFFSET;
+        if (srix4k && block == ST25TB_OTP_BLOCK)
+            for (unsigned i = 0; i < ST25TB_BLOCK_BYTES; i++)
+                if ((value[i] | expected[i]) != expected[i]) return STATUS_PAR_ERR;
         uint8_t frame[] = {ST25TB_READ_BLOCK, block};
         status = exchange(frame, sizeof(frame), ST25TB_BLOCK_REPLY_BYTES, reply);
         if (status) return status;

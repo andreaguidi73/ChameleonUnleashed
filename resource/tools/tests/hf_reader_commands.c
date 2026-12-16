@@ -249,6 +249,12 @@ static void test_st25tb_writes(void) {
     memcpy(write_current, current, 4);
 
     check_st25tb_write(7, changed, changed, STATUS_HF_ERR_STAT, 0);
+    uid_b[2] = 0x03;
+    check_st25tb_write(127, current, changed, STATUS_HF_TAG_OK, 1);
+    check_st25tb_write(128, current, changed, STATUS_PAR_ERR, 0);
+    check_st25tb_write(ST25TB_OTP_BLOCK, current, changed, STATUS_PAR_ERR, 0);
+    const uint8_t otp_cleared[4] = {0x00, 0x20, 0x10, 0x00};
+    check_st25tb_write(ST25TB_OTP_BLOCK, current, otp_cleared, STATUS_HF_TAG_OK, 1);
     uid_b[2] = 0x18;
     check_st25tb_write(7, current, changed, STATUS_NOT_IMPLEMENTED, 0);
     uid_b[2] = 0x1f;

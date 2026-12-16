@@ -251,16 +251,23 @@ impl TearoffResult {
 
 impl HfReader<'_> {
     pub fn write_st25tb(&mut self, tag: &HfTag, block: u8, value: [u8; 4]) -> Result<[u8; 4]> {
-        let HfTag::St25tb {
-            uid: [UID_FAMILY, ST_MANUFACTURER, PRODUCT_512_AT, ..],
-            blocks: USER_BLOCKS,
-            ..
-        } = tag
-        else {
-            return Err("ST25TB512-AT tag required for physical writing".into());
+        let (blocks, srix4k) = match tag {
+            HfTag::St25tb {
+                uid: [UID_FAMILY, ST_MANUFACTURER, PRODUCT_512_AT, ..],
+                blocks: USER_BLOCKS,
+                ..
+            } => (USER_BLOCKS, false),
+            HfTag::St25tb {
+                uid: [UID_FAMILY, ST_MANUFACTURER, 0x03, ..],
+                blocks: 128,
+                ..
+            } => (128, true),
+            _ => return Err("ST25TB or SRIX4K tag required for physical writing".into()),
         };
-        if block >= USER_BLOCKS && block != SYSTEM_BLOCK {
-            return Err("ST25TB block must be 0..15 or 255".into());
+        if (!srix4k && block >= USER_BLOCKS && block != SYSTEM_BLOCK)
+            || (srix4k && block >= 128)
+        {
+            return Err("Block outside supported tag geometry".into());
         }
         self.require(ST25TB_WRITE)?;
         let before = self.read(tag, u16::from(block))?;

@@ -7,17 +7,18 @@ export const st25tbCounter = (bytes) =>
   (bytes[0] | (bytes[1] << 8) | (bytes[2] << 16) | (bytes[3] << 24)) >>> 0;
 
 export function planSt25tb(document, physical) {
+  const blockCount =
+    document.card.uid[2] === 0x03 ? ST25TB.SRIX4K_BLOCKS : ST25TB.BLOCKS;
   if (
-    document.type !== ST25TB.TYPE ||
     physical.uid.join() !== document.card.uid.join() ||
-    physical.memory.length !== ST25TB.BLOCKS
+    physical.memory.length !== blockCount
   ) {
-    throw new Error('Physical ST25TB512-AT identity changed');
+    throw new Error('Physical ST25TB/SRIX4K identity changed');
   }
 
   const writes = [];
   const tearoffs = [];
-  for (let block = 0; block < ST25TB.BLOCKS; block++) {
+  for (let block = 0; block < blockCount; block++) {
     const after = document.memory[block];
     const before = physical.memory[block];
     if (!after || !before || equal(after, before)) {

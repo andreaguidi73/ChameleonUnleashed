@@ -1,4 +1,4 @@
-//! Read-only CLI support for the legacy ST SRIX4K ISO14443-B/SR tag.
+//! CLI support for the legacy ST SRIX4K ISO14443-B/SR tag.
 
 use crate::ui;
 use chameleon_client::{Client, HfReader, HfTag, Result};
@@ -30,6 +30,15 @@ pub enum Command {
         /// Destination binary file. Existing files are never overwritten.
         #[arg(long)]
         output: PathBuf,
+    },
+    /// Write one four-byte block and verify it by rereading.
+    Write {
+        /// Block address from 0 to 127.
+        #[arg(long, value_parser = clap::value_parser!(u16).range(0..=127))]
+        block: u16,
+        /// New value as exactly eight hexadecimal digits.
+        #[arg(long)]
+        value: String,
     },
 }
 
@@ -143,6 +152,32 @@ pub fn run(command: Command, port: Option<&str>, cancelled: Arc<AtomicBool>) -> 
                     .count()
             );
             println!("Saved: {}", output.display());
+        }
+        Command::Write { block, value } => {
+            if block > 127 {
+                return Err("SRIX4K block address must be 0 to 127".into());
+            }
+            let text = value.trim().trim_start_matches("0x").trim_start_matches("0X");
+            if text.len() != 8 || !text.chars().all(|character| character.is_ascii_hexdigit()) {
+                return Err("SRIX4K value must contain exactly eight hexadecimal digits".into());
+            }
+            let bytes = (0..8).step_by(2).map(|offset| {
+                u8::from_str_radix(&text[offset..offset + 2], 16)
+            }).collect::<std::result::Result<Vec<_>, _>>()?;
+            let mut after = [0u8; 4];
+            after.copy_from_slice(&bytes);
+
+            let written = reader.write_st25tb(&tag, block as u8, after)?;
+            let reread = reader.read(&tag, block)?;
+            reader.finish()?;
+            if written != after || reread != after {
+                return Err("SRIX4K write verification failed; reread the tag before retrying".into());
+            }
+            println!("SRIX4K BLOCK WRITE");
+            println!("UID: {}", ui::uid_text(tag.uid()));
+            println!("Block {block:03}: {:02X} {:02X} {:02X} {:02X}",
+                after[0], after[1], after[2], after[3]);
+            println!("WRITE STATUS: VERIFIED");
         }
     }
     Ok(())

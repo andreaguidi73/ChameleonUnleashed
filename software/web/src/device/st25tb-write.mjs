@@ -8,7 +8,11 @@ const same = (actual, expected) => JSON.stringify(actual) === JSON.stringify(exp
 
 async function physicalCapture(device, uid) {
   const card = st25tbIdentity(await device.command(ST25TB.INFO));
-  if (!card || card.blocks !== ST25TB.BLOCKS || hex(card.uid) !== hex(uid)) {
+  if (
+    !card ||
+    ![ST25TB.BLOCKS, ST25TB.SRIX4K_BLOCKS].includes(card.blocks) ||
+    hex(card.uid) !== hex(uid)
+  ) {
     throw new Error('Physical tag identity changed');
   }
 

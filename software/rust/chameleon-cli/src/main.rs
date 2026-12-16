@@ -116,7 +116,7 @@ enum Hf {
         #[command(subcommand)]
         command: st25tb::Command,
     },
-    /// ST SRIX4K legacy ISO14443-B memory operations (read-only).
+    /// ST SRIX4K legacy ISO14443-B memory operations.
     Srix4k {
         #[command(subcommand)]
         command: srix4k::Command,

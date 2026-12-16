@@ -7,6 +7,7 @@ export const ST25TB = {
   UID_BYTES: 8,
   BLOCK_BYTES: 4,
   BLOCKS: 16,
+  SRIX4K_BLOCKS: 128,
   SYSTEM_BLOCK: 255,
   COUNTER_BLOCKS: [5, 6],
   IDENTITY_BYTES: 11,
@@ -28,6 +29,9 @@ export function st25tbName(uid) {
   if (uid[2] === 0x33) {
     return 'ST25TB512-AT';
   }
+  if (uid[2] === 0x03) {
+    return 'SRIX4K';
+  }
   if (uid[2] === 0x1b) {
     return 'SRI512 / ST25TB512-AC';
   }
@@ -38,7 +42,7 @@ export function st25tbIdentity(data) {
   const [chip_id, blocks, block_size] = data.slice(ST25TB.UID_BYTES);
   if (
     data.length !== ST25TB.IDENTITY_BYTES ||
-    ![0, ST25TB.BLOCKS].includes(blocks) ||
+    ![0, ST25TB.BLOCKS, ST25TB.SRIX4K_BLOCKS].includes(blocks) ||
     block_size !== ST25TB.BLOCK_BYTES
   ) {
     return null;
