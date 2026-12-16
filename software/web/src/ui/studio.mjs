@@ -231,6 +231,14 @@ export function studioView(state, { saveDraft, renderRecents, onLfFormat }) {
     $('copy-tag').disabled = !connected || busy || invalidEdit || !copyable;
     const changes = doc?.kind === 'type2' ? type2Changes(doc) : classicChanges(doc);
     const st25tb = doc?.kind === 'st25tb' && doc.type === ST25TB.TYPE;
+    const srix4k =
+      doc?.kind === 'st25tb' &&
+      doc.card?.uid?.[0] === 0xd0 &&
+      doc.card?.uid?.[1] === 0x02 &&
+      doc.card?.uid?.[2] === 0x03 &&
+      doc.card?.blocks === ST25TB.SRIX4K_BLOCKS;
+    $('srix4k-management').hidden = !srix4k;
+    $('srix4k-management').disabled = !connected || busy || invalidEdit || !doc?.capture?.complete;
     $('write-changes').hidden = doc?.kind !== 'classic' && !(doc?.kind === 'type2' && copyable) && !st25tb;
     $('write-changes').textContent = changes ? `Write changes (${changes.writes.length})` : 'Write changes';
     $('write-changes').disabled =

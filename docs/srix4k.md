@@ -11,7 +11,10 @@ NFC-V/ISO15693 SLIX and from ST25TB512 variants.
 - Native `chameleon` CLI built for the host operating system.
 - USB connection to the device.
 
-Writing is not implemented. The CLI does not send SRIX4K write commands.
+The CLI and Web interface can write supported four-byte SRIX4K user blocks.
+MyKey/COGES credit, vendor and reset operations are implemented as
+application-level block plans and require explicit confirmation. They must be
+verified on physical hardware before production use.
 
 ## Build
 

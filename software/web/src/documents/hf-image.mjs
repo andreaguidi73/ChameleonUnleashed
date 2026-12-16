@@ -39,7 +39,7 @@ function hfName(card) {
 
 export function hfDocument(card) {
   const name = hfName(card);
-  const readable = card.blocks > 0 && card.blocks <= 64 && card.block_size === 4;
+  const readable = card.blocks > 0 && card.blocks <= 128 && card.block_size === 4;
   const memoryBlocks = readable ? card.blocks : 0;
   let type;
   let kind = 'nfcv';
@@ -47,6 +47,8 @@ export function hfDocument(card) {
   if (card.protocol === 'st25tb') {
     kind = 'st25tb';
     if (name === 'ST25TB512-AT' && card.blocks === ST25TB.BLOCKS) {
+      type = ST25TB.TYPE;
+    } else if (name === 'SRIX4K' && card.blocks === ST25TB.SRIX4K_BLOCKS) {
       type = ST25TB.TYPE;
     }
   } else if (card.protocol === 'nfc_b') {
@@ -114,8 +116,9 @@ function validateCapture(capture) {
     !validBytes(capture.uid, 8) ||
     !Array.isArray(capture.memory) ||
     !capture.memory.length ||
-    capture.memory.length > 64 ||
-    (capture.protocol === 'st25tb' && capture.memory.length !== ST25TB.BLOCKS) ||
+    capture.memory.length > 128 ||
+    (capture.protocol === 'st25tb' &&
+      ![ST25TB.BLOCKS, ST25TB.SRIX4K_BLOCKS].includes(capture.memory.length)) ||
     capture.memory.some((block) => block !== null && !knownBlock(block)) ||
     !Array.isArray(capture.locks) ||
     capture.locks.length !== capture.memory.length ||
@@ -196,7 +199,7 @@ export function restoreHfDocument(doc) {
     (card.blocks !== null && (!Number.isInteger(card.blocks) || card.blocks < 0 || card.blocks > 256)) ||
     (card.protocol === 'st25tb' &&
       (!optionalByte(card.chip_id) ||
-        ![0, ST25TB.BLOCKS].includes(card.blocks) ||
+        ![0, ST25TB.BLOCKS, ST25TB.SRIX4K_BLOCKS].includes(card.blocks) ||
         (card.system !== undefined && card.system !== null && !validBytes(card.system, 4))))
   ) {
     throw new Error('Invalid NFC tag identity');

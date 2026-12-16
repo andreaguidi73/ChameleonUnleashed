@@ -45,6 +45,7 @@ import { slotView } from './ui/slots.mjs';
 import { studioView, hfDetails } from './ui/studio.mjs';
 import { createView } from './ui/create.mjs';
 import { writeSt25tb } from './ui/st25tb-write.mjs';
+import { openSrix4kManager } from './ui/srix4k.mjs';
 import {
   be32,
   decodeSlotImage,
@@ -469,6 +470,11 @@ $('write-changes').onclick = () =>
         render();
       }
     }
+  });
+
+$('srix4k-management').onclick = () =>
+  physicalTask(async (signal) => {
+    await openSrix4kManager(state.document, signal, reportStatus);
   });
 
 async function maintain(format, signal) {

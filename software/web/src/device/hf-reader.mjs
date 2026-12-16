@@ -208,7 +208,7 @@ export function decodeSnapshot(data, card) {
     data[14] !== 4 ||
     data[15] & ~15 ||
     !blocks ||
-    blocks > 64 ||
+    blocks > 128 ||
     blocks !== card.blocks ||
     data.length !== 24 + blocks * 6 ||
     Array.from(data.slice(4, 12)).join() !== card.uid.join() ||

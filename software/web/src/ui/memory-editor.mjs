@@ -80,13 +80,19 @@ function type2Tags(document) {
 // One row per line of the textarea: gutter labels, byte grouping and parsing rules.
 function editorLayout(document) {
   if (document.kind === 'st25tb') {
-    const blocks = [...document.memory, document.card.system ?? document.capture?.system ?? null];
+    const srix4k = document.card.blocks === ST25TB.SRIX4K_BLOCKS;
+    const blocks = srix4k
+      ? [...document.memory]
+      : [...document.memory, document.card.system ?? document.capture?.system ?? null];
+    const blockCount = srix4k
+      ? ST25TB.SRIX4K_BLOCKS
+      : ST25TB.BLOCKS;
     const rows = blocks.map((block, index) => {
-      const systemBlock = index === ST25TB.BLOCKS;
+      const systemBlock = !srix4k && index === blockCount;
       let tag = '';
       if (systemBlock) {
         tag = 'sysOTP';
-      } else if (document.type === ST25TB.TYPE && ST25TB.COUNTER_BLOCKS.includes(index)) {
+      } else if (blockCount === ST25TB.BLOCKS && document.type === ST25TB.TYPE && ST25TB.COUNTER_BLOCKS.includes(index)) {
         tag = 'Counter';
       }
 
@@ -94,7 +100,7 @@ function editorLayout(document) {
         block,
         groups: [4],
         divider: systemBlock,
-        number: index < ST25TB.BLOCKS ? rowNumber(index) : String(ST25TB.SYSTEM_BLOCK),
+        number: index < blockCount ? rowNumber(index) : String(ST25TB.SYSTEM_BLOCK),
         tag
       };
     });
